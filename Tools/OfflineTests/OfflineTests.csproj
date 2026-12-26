@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the package's EditMode tests WITHOUT Unity. From the repository root:
+
+        dotnet run [dash][dash]project Tools/OfflineTests
+
+    (spelled out because an XML comment may not contain two consecutive hyphens).
+
+    This is possible because Runtime/Protocol, Runtime/Schema and Runtime/Data reference zero
+    UnityEngine API — the only file in that dependency cone that does is Runtime/AltCtrlLog.cs,
+    which Shim.cs stands in for.
+
+    Compiling is not the same gate as running: a green compile check has never executed a single
+    assertion. The first time these tests were actually run outside Unity, 2 of 27 failed.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Must match the Unity asmdef name, or [InternalsVisibleTo] in Runtime/AssemblyInfo.cs
+         stops applying and every test touching an internal fails to compile. -->
+    <AssemblyName>AltCtrl.Link.Tests</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NoWarn>CS0436</NoWarn>
+
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</RepoRoot>
+    <Pkg>$(RepoRoot)Packages/com.altctrl.link</Pkg>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(Pkg)/Runtime/Protocol/**/*.cs" />
+    <Compile Include="$(Pkg)/Runtime/Schema/**/*.cs" />
+    <Compile Include="$(Pkg)/Runtime/Data/**/*.cs" />
+    <Compile Include="$(Pkg)/Tests/Editor/**/*.cs" />
+    <!-- Drives SessionService, DiscoveryService and the slot layer over real sockets, none of
+         which is in this offline build; it runs under Unity's Test Runner only. -->
+    <Compile Remove="$(Pkg)/Tests/Editor/SessionReliabilityTests.cs" />
+    <Compile Include="Shim.cs" />
+    <Compile Include="Runner.cs" />
+  </ItemGroup>
+
+  <!-- Unity's nunit lands in Library/PackageCache under a hashed folder name, so it is globbed
+       rather than pinned. Library/ is gitignored, so this needs the project to have been opened
+       in Unity at least once on this machine. -->
+  <ItemGroup>
+    <NUnitDll Include="$(NUnitPath)" Condition="'$(NUnitPath)' != ''" />
+    <NUnitDll Include="$(RepoRoot)Library/PackageCache/com.unity.ext.nunit*/net472/unity-custom/nunit.framework.dll" Condition="'$(NUnitPath)' == ''" />
+    <Reference Include="@(NUnitDll)" />
+  </ItemGroup>
+
+  <Target Name="CheckNUnit" BeforeTargets="CoreCompile">
+    <Error Condition="'@(NUnitDll)' == ''"
+           Text="nunit.framework.dll not found under $(RepoRoot)Library/PackageCache/com.unity.ext.nunit*/. Pass -p:NUnitPath=path/to/nunit.framework.dll from a Unity Test Framework installation." />
+  </Target>
+
+</Project>

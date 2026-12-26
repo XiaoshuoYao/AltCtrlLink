@@ -1,0 +1,23 @@
+# Local data, credentials and generated files
+**/secrets.h
+**/secrets.local.h
+**/.env*
+.claude/
+.idea/
+.vscode/
+.vs/
+**/__pycache__/
+*.pyc
+**/bin/
+**/obj/
+**/.pio/
+dist/
+Library/
+Temp/
+Logs/
+UserSettings/
+qa/
+*.log
+*.unitypackage
+*.tgz
+*.zip

@@ -1,0 +1,26 @@
+{
+  "name": "com.altctrl.link",
+  "version": "0.5.2",
+  "displayName": "AltCtrl Link",
+  "description": "WiFi (UDP) link between Unity and ESP32 alt-ctrl hardware: broadcast discovery, manual claim sessions, schema-packed bidirectional data.",
+  "unity": "2022.3",
+  "author": {
+    "name": "Xiaoshuo Yao",
+    "url": "https://github.com/XiaoshuoYao/AltCtrlLink"
+  },
+  "license": "MIT",
+  "keywords": [
+    "altctrl",
+    "esp32",
+    "udp",
+    "hardware",
+    "arduino"
+  ],
+  "samples": [
+    {
+      "displayName": "QuickStart",
+      "description": "A cube driven by a button and an optional knob, and an LED driven back from Unity. Works with an ESP32 or with the software device in the repository's Tools folder.",
+      "path": "Samples~/QuickStart"
+    }
+  ]
+}
